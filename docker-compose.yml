@@ -1,0 +1,16 @@
+# Start everything with:  docker compose up --build
+# Then open http://localhost:3001
+# Secrets are read from your local .env file (never copied into the image).
+services:
+  cocode:
+    build:
+      context: .
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+    env_file: .env
+    environment:
+      APP_URL: http://localhost:3001
+    ports:
+      - "3001:3001"
+    restart: unless-stopped

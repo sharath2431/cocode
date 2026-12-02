@@ -2,6 +2,15 @@
 
 All important changes to Cocode, newest first.
 
+## 2026-12-02 — Advanced Stage 6: Docker, licence and deployment
+
+- **Dockerfile** (multi-stage): stage 1 builds the website, stage 2 is a small `node:20-alpine` image with only production packages, running as the non-root `node` user, with a health check on `/api/health`.
+- In production (`NODE_ENV=production`) the Express server also serves the built website from `dist/`, so one container runs the whole app.
+- `docker-compose.yml`: `docker compose up --build` starts the app on http://localhost:3001; secrets come from the local `.env` (never copied into the image; `.dockerignore` excludes it).
+- CI has a second job that builds the Docker image after the tests pass.
+- Compare page: per-model timeout lowered to 25 s, so a comparison stays under the 60-second hosting limit.
+- Added the **MIT License**.
+
 ## 2026-12-02 — Advanced Stage 5: Model comparison
 
 - New **Compare** page: the same code and task run through 2–3 free models **in parallel** (`Promise.allSettled`, one failure does not stop the others).
