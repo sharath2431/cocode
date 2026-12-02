@@ -2,6 +2,31 @@
 
 All important changes to Cocode, newest first.
 
+## 2026-12-02 — Advanced Stage 5: Model comparison
+
+- New **Compare** page: the same code and task run through 2–3 free models **in parallel** (`Promise.allSettled`, one failure does not stop the others).
+- Measured per model: **speed** (server stopwatch), **tokens** (prompt/completion, reported by OpenRouter), **cost** (USD, reported by OpenRouter; $0 for free models).
+- **Quality** rated by a separate **judge model** ("LLM-as-a-judge"): answers are anonymised (A/B/C) and shuffled to reduce position bias; scores 1–10 for correctness, clarity, completeness, checked with Zod.
+- Three bar charts (Chart.js), a detail table, and the answers side by side.
+- Each model has a 25-second timeout so the whole comparison stays under the 60-second hosting limit.
+- `POST /api/compare`, counts models + judge toward the daily limit. 7 new tests.
+
+## 2026-12-02 — Advanced Stage 4: Bug-Fix Agent
+
+- New **Agent** page with an **agent loop**: the AI proposes a fix + unit tests (structured JSON output, checked with Zod) → the tests run on the **original** code (should fail = bug confirmed) and on the **fixed** code (should pass) → if they fail, the errors are sent back to the AI for a new attempt (max 3).
+- **Safe code execution in the browser only**: an isolated **Web Worker**; Python runs with **Pyodide** (CPython compiled to WebAssembly), JavaScript with `new Function` inside the worker. A timeout terminates endless loops. The server never runs user code.
+- Shows a step timeline, a diff of the fix, and a test table (original ❌ / fixed ✅).
+- Added a non-streaming `complete()` call to the OpenRouter service. `POST /api/agent/step`. 10 new tests.
+
+## 2026-12-02 — Advanced Stage 3: Docs Q&A (RAG)
+
+- New **Docs Q&A** page: upload code files or documents and ask questions; the AI answers **only from your files** and cites its sources (`[S1]`, `[S2]` …) with file names and line numbers.
+- Pipeline: **chunking** (line-based, 40 lines, 5 lines overlap) → **embeddings** (OpenRouter embeddings API, free `nvidia/nemotron-3.5-embed-1b:free` by default, `EMBEDDING_MODEL`) → **vector search** in PostgreSQL with **pgvector** (cosine similarity, top 6) → grounded prompt → streamed answer.
+- If no chunks are found, the answer is "I could not find this in your documents." without calling the AI.
+- Migration `0003_rag_documents.sql`: tables `documents` and `document_chunks`, Row Level Security, and the `match_document_chunks` SQL function (`security invoker`, so RLS still applies).
+- Sources are sent as a first event in the stream (`cocode_sources`), then the answer streams in. Clickable citation chips and similarity bars.
+- Shared server helpers: `aiGuard.js` (config, free models, daily limit) and `streaming.js`. Frontend `streamPost()` used by all streaming features. 14 new tests.
+
 ## 2026-12-02 — GitHub and Continuous Integration (CI)
 
 - Published the project on GitHub: https://github.com/sharath2431/cocode (public). `.env`, `node_modules` and `dist` are excluded by `.gitignore`.

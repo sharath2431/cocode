@@ -83,6 +83,59 @@ export function createSupabaseService({ supabaseUrl, supabaseAnonKey }) {
       return data.length;
     },
 
+    // ---- Docs Q&A (RAG) ----
+    async listDocuments(token) {
+      const { data, error } = await clientFor(token)
+        .from('documents')
+        .select('id, name, char_count, chunk_count, embedding_model, created_at')
+        .order('created_at', { ascending: false });
+      if (error) throw dbError(error, 'loading documents');
+      return data;
+    },
+
+    async countDocuments(token) {
+      const { count, error } = await clientFor(token).from('documents').select('id', { count: 'exact', head: true });
+      if (error) throw dbError(error, 'counting documents');
+      return count ?? 0;
+    },
+
+    async insertDocument(token, row) {
+      const { data, error } = await clientFor(token)
+        .from('documents')
+        .insert(row)
+        .select('id, name, char_count, chunk_count, embedding_model, created_at')
+        .single();
+      if (error) throw dbError(error, 'saving the document');
+      return data;
+    },
+
+    // Vectors are large, so we insert chunks in small batches.
+    async insertChunks(token, rows) {
+      const client = clientFor(token);
+      for (let i = 0; i < rows.length; i += 10) {
+        const { error } = await client.from('document_chunks').insert(rows.slice(i, i + 10));
+        if (error) throw dbError(error, 'saving document chunks');
+      }
+    },
+
+    async deleteDocument(token, id) {
+      const { data, error } = await clientFor(token).from('documents').delete().eq('id', id).select('id');
+      if (error) throw dbError(error, 'deleting the document');
+      return data.length;
+    },
+
+    // Vector search in PostgreSQL (pgvector), see supabase/migrations/0003_rag_documents.sql
+    async matchChunks(token, { embedding, model, count, documentIds }) {
+      const { data, error } = await clientFor(token).rpc('match_document_chunks', {
+        query_embedding: embedding,
+        match_count: count,
+        embedding_model_name: model,
+        document_ids: documentIds,
+      });
+      if (error) throw dbError(error, 'searching documents');
+      return data;
+    },
+
     async clearAnalyses(token, userId) {
       const { data, error } = await clientFor(token).from('analyses').delete().eq('user_id', userId).select('id');
       if (error) throw dbError(error, 'clearing history');

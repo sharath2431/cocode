@@ -6,6 +6,9 @@ import { useAuth } from '../context/AuthContext';
 
 const LINKS = [
   { to: '/analyzer', label: 'Analyzer' },
+  { to: '/docs', label: 'Docs Q&A' },
+  { to: '/agent', label: 'Agent' },
+  { to: '/compare', label: 'Compare' },
   { to: '/history', label: 'History' },
   { to: '/dashboard', label: 'Dashboard' },
 ];

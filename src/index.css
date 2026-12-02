@@ -39,3 +39,10 @@
 .markdown pre { @apply my-3 overflow-x-auto rounded-lg bg-slate-950 p-4 text-slate-100; }
 .markdown pre code { @apply bg-transparent p-0 text-slate-100; }
 .markdown strong { @apply font-semibold text-slate-900 dark:text-white; }
+
+/* Links in AI answers */
+.markdown a { @apply text-brand underline underline-offset-2; }
+/* Citations like [S1] in Docs Q&A answers: small clickable chips */
+.markdown a[href^="#source-"] {
+  @apply mx-0.5 inline-block rounded bg-brand/10 px-1.5 py-0 align-baseline text-[0.75em] font-semibold no-underline hover:bg-brand hover:text-white;
+}

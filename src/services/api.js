@@ -62,10 +62,14 @@ function friendlyError(status, serverMessage) {
   return `${text} (HTTP ${status})`;
 }
 
-// Runs one analysis and streams the answer.
-//   onToken(textSoFar): called while the answer is being written
-//   onUsage(remaining): how many analyses the user has left today
-export async function analyzeCode({ type, code, language, model, level, signal, onToken, onUsage }) {
+// Sends a POST request to one of our STREAMING endpoints and reads the answer piece by piece.
+// Used by the Analyzer, Docs Q&A and the Agent. It handles: login token, retries when the AI
+// is busy or answers empty, a 2-minute timeout, and the Stop button (signal).
+//   onToken(textSoFar)    : called while the answer is being written
+//   onUsage(remaining)    : how many AI calls the user has left today
+//   onEvent(name, payload): our own server events, e.g. ("sources", [...]) in Docs Q&A
+// Returns { text, events }.
+export async function streamPost(path, body, { signal, onToken, onUsage, onEvent } = {}) {
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     const token = await getToken(); // fresh login token every time
 
@@ -80,17 +84,17 @@ export async function analyzeCode({ type, code, language, model, level, signal, 
     signal?.addEventListener('abort', onUserAbort);
 
     try {
-      const res = await fetch('/api/analyze', {
+      const res = await fetch(path, {
         method: 'POST',
         signal: controller.signal,
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, code, language, model, level }),
+        body: JSON.stringify(body),
       });
 
       if (!res.ok) {
         // The server always answers errors as { error: { code, message, requestId } }
-        const body = await res.json().catch(() => ({}));
-        const { code, message } = body?.error ?? {};
+        const errBody = await res.json().catch(() => ({}));
+        const { code, message } = errBody?.error ?? {};
         // Retry only when the AI model is busy (AI_BUSY), never for OUR limits
         // (RATE_LIMITED, DAILY_LIMIT): retrying those would just fail again.
         if (code === 'AI_BUSY' && attempt < MAX_RETRIES) {
@@ -104,7 +108,7 @@ export async function analyzeCode({ type, code, language, model, level, signal, 
       if (remaining !== null) onUsage?.(Number(remaining));
 
       // Read the stream piece by piece.
-      const collector = createStreamCollector(onToken);
+      const collector = createStreamCollector(onToken, onEvent);
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       while (true) {
@@ -114,9 +118,9 @@ export async function analyzeCode({ type, code, language, model, level, signal, 
       }
       collector.flush();
 
-      const { text, error, finishReason, thought } = collector.state;
+      const { text, error, finishReason, thought, events } = collector.state;
       if (error) throw new Error(error);
-      if (text.trim()) return text;
+      if (text.trim()) return { text, events };
 
       // Empty answer: free models sometimes do this when they are busy. Try again.
       if (attempt < MAX_RETRIES) {
@@ -139,4 +143,10 @@ export async function analyzeCode({ type, code, language, model, level, signal, 
     }
   }
   throw new Error('The AI service is busy. Please try again later.');
+}
+
+// Runs one analysis and streams the answer. Returns the full text.
+export async function analyzeCode({ type, code, language, model, level, signal, onToken, onUsage }) {
+  const { text } = await streamPost('/api/analyze', { type, code, language, model, level }, { signal, onToken, onUsage });
+  return text;
 }

@@ -11,6 +11,8 @@ export function loadConfig(env = process.env) {
     rateLimitPerMinute: Number(env.RATE_LIMIT_PER_MINUTE) || 20, // analyses per IP per minute
     generalRateLimitPerMinute: Number(env.GENERAL_RATE_LIMIT_PER_MINUTE) || 120, // all API calls per IP per minute
     appUrl: env.APP_URL || 'http://localhost:5173',
+    embeddingModel: env.EMBEDDING_MODEL || 'nvidia/nemotron-3.5-embed-1b:free', // free embedding model
+    maxDocumentsPerUser: Number(env.MAX_DOCUMENTS_PER_USER) || 20,
   };
 }
 

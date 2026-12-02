@@ -8,8 +8,11 @@
 // createStreamCollector() gives you push(textChunk). Call it with every piece of text that
 // arrives from the network. It collects the answer in state.text.
 
-export function createStreamCollector(onToken) {
+// onToken(textSoFar): called whenever new answer text arrives.
+// onEvent(name, payload): called for OUR OWN server events, e.g. ("sources", [...]) in Docs Q&A.
+export function createStreamCollector(onToken, onEvent) {
   const state = {
+    events: {}, // our own events, e.g. events.sources
     text: '', // the answer so far
     finishReason: null, // why the model stopped: 'stop' = normal, 'length' = hit the token limit
     thought: false, // true if a "thinking" model sent hidden reasoning tokens
@@ -31,6 +34,14 @@ export function createStreamCollector(onToken) {
       json = JSON.parse(payload);
     } catch {
       return; // ignore a broken line instead of crashing
+    }
+    // Our own server events look like { "cocode_sources": [...] }
+    const ownKey = Object.keys(json).find((k) => k.startsWith('cocode_'));
+    if (ownKey) {
+      const name = ownKey.slice('cocode_'.length);
+      state.events[name] = json[ownKey];
+      onEvent?.(name, json[ownKey]);
+      return;
     }
     if (json.error) {
       state.error = json.error.message || 'The model stopped with an error.';

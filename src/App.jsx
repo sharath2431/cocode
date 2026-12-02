@@ -7,6 +7,9 @@ import Login from './pages/Login';
 import Analyzer from './pages/Analyzer';
 import History from './pages/History';
 import Dashboard from './pages/Dashboard';
+import DocsQA from './pages/DocsQA';
+import Agent from './pages/Agent';
+import Compare from './pages/Compare';
 import NotFound from './pages/NotFound';
 import SetupNeeded from './pages/SetupNeeded';
 import { AuthProvider } from './context/AuthContext';
@@ -29,6 +32,9 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/login" element={isSupabaseConfigured ? <Login /> : <SetupNeeded />} />
             <Route path="/analyzer" element={protect(<Analyzer />)} />
+            <Route path="/docs" element={protect(<DocsQA />)} />
+            <Route path="/agent" element={protect(<Agent />)} />
+            <Route path="/compare" element={protect(<Compare />)} />
             <Route path="/history" element={protect(<History />)} />
             <Route path="/dashboard" element={protect(<Dashboard />)} />
             <Route path="*" element={<NotFound />} />

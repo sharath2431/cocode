@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { loadConfig, missingSettings } from './config.js';
 import { createSupabaseService } from './services/supabase.js';
 import { createModelService } from './services/models.js';
+import { createEmbedder } from './services/embeddings.js';
 
 export function createRealApp() {
   const config = loadConfig();
@@ -24,6 +25,15 @@ export function createRealApp() {
     deleteAnalysis: supabase.deleteAnalysis,
     clearAnalyses: supabase.clearAnalyses,
     isFreeModel: models.isFreeModel,
+    embedder: createEmbedder({ apiKey: config.openRouterKey, model: config.embeddingModel, appUrl: config.appUrl }),
+    rag: {
+      listDocuments: supabase.listDocuments,
+      countDocuments: supabase.countDocuments,
+      insertDocument: supabase.insertDocument,
+      insertChunks: supabase.insertChunks,
+      deleteDocument: supabase.deleteDocument,
+      matchChunks: supabase.matchChunks,
+    },
     fetchImpl: fetch,
   });
 }
