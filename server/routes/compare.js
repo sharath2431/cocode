@@ -45,7 +45,7 @@ export function compareRouter(deps) {
     const settled = await Promise.allSettled(
       models.map(async (model) => {
         const started = now();
-        const { text, usage, finishReason } = await complete({
+        const { text, usage, finishReason, reasoningLength } = await complete({
           fetchImpl,
           apiKey: config.openRouterKey,
           appUrl: config.appUrl,
@@ -58,7 +58,7 @@ export function compareRouter(deps) {
           throw new Error(
             finishReason === 'length'
               ? 'Empty answer: the model used all its tokens on hidden reasoning'
-              : 'Empty answer'
+              : `Empty answer (finish reason: ${finishReason ?? 'none'}, reasoning: ${reasoningLength} characters)`
           );
         }
         return {

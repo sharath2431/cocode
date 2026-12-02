@@ -12,7 +12,7 @@ All important changes to Cocode, newest first.
 - Added the **MIT License**.
 - **Deployed online:** https://cocode-delta.vercel.app (Vercel, environment variables set in the Vercel dashboard, never in Git). Supabase Site URL and redirect URLs updated for the live address.
 - Tested live with real free models: Analyzer, Docs Q&A (real embeddings + pgvector search), Agent (Python with Pyodide) and Compare all work.
-- Fix found in the live test: some "thinking" models returned an empty answer in Compare because hidden reasoning used up the 4,096-token budget. Compare now allows 8,192 tokens and says clearly when this happens. 1 new test (71 in total).
+- Found in the live test: some free models (e.g. Nemotron 3 Ultra, Free Models Router) return an empty answer in Compare, although the same models work in the Agent. Compare now allows 8,192 tokens (long answers reached 5,000+ tokens) and the error message shows the model's finish reason, to find the cause. 1 new test (71 in total).
 - README rewritten: architecture diagram (Mermaid), screenshots, "What I built and what I learned".
 
 ## 2026-12-02 — Advanced Stage 5: Model comparison
