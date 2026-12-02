@@ -38,11 +38,15 @@ Cocode is a full-stack web app that uses large language models (LLMs) to work wi
 
 Screenshots are in [`docs/screenshots/`](docs/screenshots/).
 
-| Analyzer | Docs Q&A |
+All screenshots are from the live site with real free models.
+
+| Analyzer – Find Bugs | Docs Q&A – answer with sources |
 |---|---|
 | ![Analyzer](docs/screenshots/analyzer.png) | ![Docs Q&A](docs/screenshots/docs-qa.png) |
-| **Agent** | **Compare** |
-| ![Agent](docs/screenshots/agent.png) | ![Compare](docs/screenshots/compare.png) |
+
+**Agent** – bug confirmed by failing tests, fix verified by passing tests (Python running in the browser):
+
+![Agent](docs/screenshots/agent.png)
 
 ---
 
