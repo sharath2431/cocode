@@ -1,0 +1,31 @@
+# Continuous Integration (CI) with GitHub Actions.
+# On every push and pull request, GitHub starts a fresh Linux computer, installs the
+# project exactly as in package-lock.json, runs all automated tests, and checks that
+# the website builds. The result shows as a green check or a red cross on GitHub.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm # reuse downloaded packages between runs (faster)
+
+      - name: Install dependencies (exactly as in package-lock.json)
+        run: npm ci
+
+      - name: Run the tests
+        run: npm test
+
+      - name: Check that the website builds
+        run: npm run build
