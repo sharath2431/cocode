@@ -29,3 +29,14 @@ jobs:
 
       - name: Check that the website builds
         run: npm run build
+
+  docker:
+    # Runs only after the tests pass. Proves that the Dockerfile still builds.
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Build the Docker image
+        run: docker build -t cocode .
