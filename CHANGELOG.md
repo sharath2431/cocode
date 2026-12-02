@@ -2,6 +2,11 @@
 
 All important changes to Cocode, newest first.
 
+## 2026-12-02 — GitHub and Continuous Integration (CI)
+
+- Published the project on GitHub: https://github.com/sharath2431/cocode (public). `.env`, `node_modules` and `dist` are excluded by `.gitignore`.
+- Added **CI with GitHub Actions** (`.github/workflows/ci.yml`): on every push and pull request, GitHub installs the project with `npm ci`, runs all tests with `npm test`, and checks the build with `npm run build`.
+
 ## 2026-11-29 — Advanced Stage 2: History API, pagination and migrations
 
 - **Decision:** keep Supabase Auth (PostgreSQL + bcrypt password hashing + JWT) instead of building our own login, following the rule "don't build your own authentication".
