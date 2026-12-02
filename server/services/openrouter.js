@@ -55,6 +55,9 @@ export async function complete(options) {
   if (data.error) throw new AppError(502, 'AI_ERROR', `The AI provider returned an error. (${data.error.message})`);
   return {
     text: data?.choices?.[0]?.message?.content ?? '',
+    // "length" means the model hit max_tokens. "Thinking" models can use up the whole
+    // budget on hidden reasoning, so the visible answer is then empty.
+    finishReason: data?.choices?.[0]?.finish_reason ?? null,
     usage: data?.usage ?? null,
     model: data?.model ?? options.model,
   };

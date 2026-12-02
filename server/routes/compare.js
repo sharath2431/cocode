@@ -16,6 +16,8 @@ import { guardAiRequest } from '../services/aiGuard.js';
 import { buildSystemPrompt, buildUserMessage, ANALYSIS_TYPES } from '../../src/services/prompts.js';
 import { buildJudgeMessages, parseJudgeOutput, shuffle, LETTERS } from '../compare/judge.js';
 
+// Room for "thinking" models: hidden reasoning + a long answer.
+const COMPARE_MAX_TOKENS = 8192;
 const MODEL_TIMEOUT_MS = 25_000; // models run in parallel (25 s) + judge (25 s) stays under the 60 s hosting limit
 
 export function compareRouter(deps) {
@@ -43,15 +45,22 @@ export function compareRouter(deps) {
     const settled = await Promise.allSettled(
       models.map(async (model) => {
         const started = now();
-        const { text, usage } = await complete({
+        const { text, usage, finishReason } = await complete({
           fetchImpl,
           apiKey: config.openRouterKey,
           appUrl: config.appUrl,
           model,
           messages,
+          maxTokens: COMPARE_MAX_TOKENS,
           signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
         });
-        if (!text.trim()) throw new Error('Empty answer');
+        if (!text.trim()) {
+          throw new Error(
+            finishReason === 'length'
+              ? 'Empty answer: the model used all its tokens on hidden reasoning'
+              : 'Empty answer'
+          );
+        }
         return {
           model,
           ok: true,

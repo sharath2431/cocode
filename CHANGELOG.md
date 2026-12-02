@@ -10,6 +10,10 @@ All important changes to Cocode, newest first.
 - CI has a second job that builds the Docker image after the tests pass.
 - Compare page: per-model timeout lowered to 25 s, so a comparison stays under the 60-second hosting limit.
 - Added the **MIT License**.
+- **Deployed online:** https://cocode-delta.vercel.app (Vercel, environment variables set in the Vercel dashboard, never in Git). Supabase Site URL and redirect URLs updated for the live address.
+- Tested live with real free models: Analyzer, Docs Q&A (real embeddings + pgvector search), Agent (Python with Pyodide) and Compare all work.
+- Fix found in the live test: some "thinking" models returned an empty answer in Compare because hidden reasoning used up the 4,096-token budget. Compare now allows 8,192 tokens and says clearly when this happens. 1 new test (71 in total).
+- README rewritten: architecture diagram (Mermaid), screenshots, "What I built and what I learned".
 
 ## 2026-12-02 — Advanced Stage 5: Model comparison
 

@@ -19,7 +19,7 @@ describe('judge helpers', () => {
   });
 });
 
-function makeApp({ fail = [], judgeText } = {}) {
+function makeApp({ fail = [], judgeText, thinking = [] } = {}) {
   const fetchImpl = vi.fn(async (_url, opts) => {
     const body = JSON.parse(opts.body);
     if (body.messages[0].content.includes('strict, fair reviewer')) {
@@ -30,6 +30,7 @@ function makeApp({ fail = [], judgeText } = {}) {
       return Response.json({ choices: [{ message: { content: judgeText ?? JSON.stringify({ scores }) } }] });
     }
     if (fail.includes(body.model)) return Response.json({ error: { message: 'down' } }, { status: 500 });
+    if (thinking.includes(body.model)) return Response.json({ choices: [{ message: { content: '' }, finish_reason: 'length' }] });
     const content = body.model === 'fast:free' ? 'quick answer' : 'long answer'; // answers do not contain the model name
     return Response.json({ choices: [{ message: { content } }], usage: { prompt_tokens: 50, completion_tokens: 20, cost: 0 } });
   });
@@ -77,6 +78,14 @@ describe('POST /api/compare', () => {
     expect(res.status).toBe(200);
     expect(res.body.results[1]).toMatchObject({ model: 'slow:free', ok: false });
     expect(res.body.judge.scores['fast:free']).toBeTruthy();
+  });
+
+  it('explains an empty answer caused by the token limit, and gives models a bigger token budget', async () => {
+    const { app, fetchImpl } = makeApp({ thinking: ['slow:free'] });
+    const res = await post(app);
+    expect(res.body.results[1]).toMatchObject({ ok: false, error: expect.stringMatching(/hidden reasoning/) });
+    const modelCall = JSON.parse(fetchImpl.mock.calls[0][1].body);
+    expect(modelCall.max_tokens).toBe(8192);
   });
 
   it('still returns the results if the judge answer is invalid', async () => {

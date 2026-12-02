@@ -13,7 +13,7 @@ Cocode is a full-stack web app that uses large language models (LLMs) to work wi
 | **Compare** | Runs the same task on 2–3 AI models and compares **speed, tokens, cost and quality** in charts. |
 | **History / Dashboard** | Your saved analyses (database), search, "Load more", and statistics. |
 
-**Live demo:** _coming soon_ · **Stack:** React 18 · Vite · Tailwind CSS · Node.js + Express 5 · Supabase (Auth + PostgreSQL + pgvector) · OpenRouter API · Pyodide · Vitest · Docker · GitHub Actions · Vercel
+**Live demo:** https://cocode-delta.vercel.app (free account needed) · **Stack:** React 18 · Vite · Tailwind CSS · Node.js + Express 5 · Supabase (Auth + PostgreSQL + pgvector) · OpenRouter API · Pyodide · Vitest · Docker · GitHub Actions · Vercel
 
 > **Honest note:** Cocode started as my project during my **Artificial Intelligence internship at Eduexpose (Jul–Sep 2025)**. I lost the original files, so I **rebuilt and extended the project with the help of an AI coding assistant (Claude)**. I chose the features, tested everything on my own machine, and can explain every part of the code. See [What I built and what I learned](#8-what-i-built-and-what-i-learned).
 
@@ -130,7 +130,7 @@ You need **Node.js 20+**, a free **Supabase** project and a free **OpenRouter** 
    ```bash
    npm install
    npm run dev      # website on http://localhost:5173, API on port 3001
-   npm test         # 70 automated tests
+   npm test         # 71 automated tests
    ```
 
 ---
@@ -158,7 +158,7 @@ docker compose up --build
 
 ## 7. Tests and CI
 
-**70 automated tests** (Vitest + Supertest) run in about 2 seconds with **no internet, no database and no keys**, because the app gets its services by **dependency injection** and the tests pass fake ones.
+**71 automated tests** (Vitest + Supertest) run in about 2 seconds with **no internet, no database and no keys**, because the app gets its services by **dependency injection** and the tests pass fake ones.
 
 | File | Tests | What is tested |
 |---|---|---|
@@ -166,7 +166,7 @@ docker compose up --build
 | `tests/history.test.js` | 13 | cursor pagination, search, only-your-own-rows, delete |
 | `tests/rag.test.js` | 14 | chunking, upload limits, vector search, sources, "not found" without an AI call |
 | `tests/agent.test.js` | 10 | JSON parsing and validation, agent loop (fixed / retries / stop) |
-| `tests/compare.test.js` | 7 | parallel runs, one model failing, anonymised judge, scores mapped back |
+| `tests/compare.test.js` | 8 | parallel runs, one model failing, empty answers from "thinking" models, anonymised judge, scores mapped back |
 | `tests/utils.test.js` | 11 | stream reader, diff, language detection, stats, prompts |
 
 **GitHub Actions** ([`ci.yml`](.github/workflows/ci.yml)) runs on every push: install → tests → build the website → **build the Docker image**.
@@ -208,7 +208,7 @@ cocode/
 │   ├── services/            api (fetch + stream + retries) · rag · sse · prompts
 │   └── components/ utils/ context/ hooks/
 ├── supabase/migrations/     numbered SQL: tables, RLS, indexes, pgvector, search function
-├── tests/                   70 Vitest tests
+├── tests/                   71 Vitest tests
 ├── api/index.js             Vercel entry point
 ├── Dockerfile · docker-compose.yml
 └── .github/workflows/ci.yml
@@ -231,7 +231,7 @@ cocode/
 
 ## 11. Limits and next steps
 
-- Only **free** OpenRouter models are allowed; they can be slow or busy, so the app retries.
+- Only **free** OpenRouter models are allowed. They are sometimes busy (HTTP 429) or return an empty answer, so the app retries and shows a clear message. In Compare, a failed model is shown as failed and the others are still compared.
 - On Vercel the rate limit is stored **in memory**, so each serverless copy counts separately. A shared store (e.g. Redis) would fix this.
 - Quality scores in Compare are an **AI opinion**, not a ground truth.
 - Next: TypeScript, password reset and Google login, end-to-end tests in CI, a reranker for RAG.
